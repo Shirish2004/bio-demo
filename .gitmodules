@@ -1,6 +1,13 @@
 [submodule "sam3_ros"]
 	path = sam3_ros
 	url = https://github.com/sattwik-sahu/sam3_ros
+	ignore = dirty
 [submodule "contact_graspnet_ros"]
 	path = contact_graspnet_ros
 	url = https://github.com/sattwik-sahu/contact_graspnet_ros
+	ignore = dirty
+[submodule "scout_piper_robot"]
+	path = scout_piper_robot
+	url = https://github.com/sattwik-sahu/scout_piper_robot.git
+	ignore = dirty
+	branch = dev/feature/moveit

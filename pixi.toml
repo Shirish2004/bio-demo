@@ -49,6 +49,7 @@ pillow = "*"
 [environments]
 default = { features = ["core", "ros2", "vision"], solve-group = "main" }
 core = { features = ["core"], solve-group = "main" }
+docs = { features = ["docs"] }
 
 [activation]
 scripts = ["scripts/activate.sh"]
@@ -63,8 +64,10 @@ check-config = { cmd = "python -m plate_task.core.check_config", env = { PYTHONP
 textures = { cmd = "python -m plate_task.scene.textures", env = { PYTHONPATH = "src" } }
 
 [feature.ros2.tasks]
-build = "colcon build --symlink-install --base-paths . ../scout_piper_robot/src/scout_mini_piper_description ../scout_piper_robot/src/scout_mini_piper_moveit ../scout_piper_robot/src/scout/scout_description ../sam3_ros/src/sam3_msgs ../contact_graspnet_ros/src/contact_graspnet_msgs --cmake-args -G Ninja -DBUILD_TESTING=OFF -DPython3_EXECUTABLE=$CONDA_PREFIX/bin/python"
+build = "colcon build --symlink-install --base-paths . scout_piper_robot/src/scout_mini_piper_description scout_piper_robot/src/scout_mini_piper_moveit scout_piper_robot/src/scout/scout_description sam3_ros/src/sam3_msgs contact_graspnet_ros/src/contact_graspnet_msgs --cmake-args -G Ninja -DBUILD_TESTING=OFF -DPython3_EXECUTABLE=$CONDA_PREFIX/bin/python"
 clean = "rm -rf build install log"
+patch-submodules = "bash scripts/patch_submodules.sh"
+build-perception = "pixi run --manifest-path sam3_ros/pixi.toml -e sam3 build && pixi run --manifest-path contact_graspnet_ros/pixi.toml -e jazzy build"
 zenoh = "ros2 run rmw_zenoh_cpp rmw_zenohd"
 up = "bash scripts/stack.sh up"
 up-headless = { cmd = "bash scripts/stack.sh up", env = { RVIZ = "false" } }
@@ -76,8 +79,8 @@ run-task = "ros2 run bio_demo run_task"
 preflight = "ros2 run bio_demo preflight"
 teleop = "ros2 run bio_demo teleop"
 
-sim = "pixi run --manifest-path ../scout_piper_robot/pixi.toml sim --enable isaacsim.code_editor.python_server"
-sim-headless = "pixi run --manifest-path ../scout_piper_robot/pixi.toml headless --enable isaacsim.code_editor.python_server"
+sim = "pixi run --manifest-path scout_piper_robot/pixi.toml sim --enable isaacsim.code_editor.python_server"
+sim-headless = "pixi run --manifest-path scout_piper_robot/pixi.toml headless --enable isaacsim.code_editor.python_server"
 open-stage = "python $ISAACSIM_PATH/skills/isaac-sim-remote/scripts/isaacsim_send.py --timeout 600 --file isaac/open_stage.py --arg project_root=$PIXI_PROJECT_ROOT"
 stop = "python $ISAACSIM_PATH/skills/isaac-sim-remote/scripts/isaacsim_send.py --file isaac/stop.py"
 viewport-off = "python $ISAACSIM_PATH/skills/isaac-sim-remote/scripts/isaacsim_send.py --file isaac/viewport_off.py"
@@ -88,9 +91,20 @@ cameras-off = "python $ISAACSIM_PATH/skills/isaac-sim-remote/scripts/isaacsim_se
 cameras-on = "python $ISAACSIM_PATH/skills/isaac-sim-remote/scripts/isaacsim_send.py --file isaac/cameras.py --arg enabled=1"
 play = "python $ISAACSIM_PATH/skills/isaac-sim-remote/scripts/isaacsim_send.py --file isaac/play.py"
 scene-setup = "python $ISAACSIM_PATH/skills/isaac-sim-remote/scripts/isaacsim_send.py --timeout 180 --file isaac/setup_scene.py --arg project_root=$PIXI_PROJECT_ROOT"
-export-scene = "pixi run stop && python $ISAACSIM_PATH/skills/isaac-sim-remote/scripts/isaacsim_send.py --timeout 120 --file isaac/export_scene.py --arg project_root=$PIXI_PROJECT_ROOT --arg out=$PIXI_PROJECT_ROOT/../../../release/bio_demo_scene"
-export-validate = "bash export/finalize.sh $PIXI_PROJECT_ROOT $PIXI_PROJECT_ROOT/../../../release/bio_demo_scene"
+export-scene = "pixi run stop && python $ISAACSIM_PATH/skills/isaac-sim-remote/scripts/isaacsim_send.py --timeout 120 --file isaac/export_scene.py --arg project_root=$PIXI_PROJECT_ROOT --arg out=$PIXI_PROJECT_ROOT/release/bio_demo_scene"
+export-validate = "bash export/finalize.sh $PIXI_PROJECT_ROOT $PIXI_PROJECT_ROOT/release/bio_demo_scene"
 check-scene = "python $ISAACSIM_PATH/skills/isaac-sim-remote/scripts/isaacsim_send.py --timeout 120 --file isaac/check_scene.py --arg project_root=$PIXI_PROJECT_ROOT"
 clear-session-state = "python $ISAACSIM_PATH/skills/isaac-sim-remote/scripts/isaacsim_send.py --file isaac/clear_session_state.py"
 preview = "python $ISAACSIM_PATH/skills/isaac-sim-remote/scripts/isaacsim_send.py --timeout 300 --file isaac/preview.py --arg project_root=$PIXI_PROJECT_ROOT"
 tour = "python $ISAACSIM_PATH/skills/isaac-sim-remote/scripts/isaacsim_send.py --timeout 3600 --file isaac/tour.py --arg project_root=$PIXI_PROJECT_ROOT"
+
+# Documentation site (Zensical). Its environment has only Python and Zensical.
+[feature.docs.dependencies]
+python = "3.12.*"
+
+[feature.docs.pypi-dependencies]
+zensical = ">=0.1.3"
+
+[feature.docs.tasks]
+docs-build = "zensical build --clean"
+docs-serve = "zensical serve"

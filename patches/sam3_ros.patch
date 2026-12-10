@@ -1,0 +1,16 @@
+diff --git a/pixi.toml b/pixi.toml
+index d4978d2..18661ad 100644
+--- a/pixi.toml
++++ b/pixi.toml
+@@ -95,6 +95,11 @@ channels = ["https://prefix.dev/robostack-jazzy"]
+ ros-jazzy-desktop = "*"
+ ros-jazzy-cv-bridge = ">=4.1.0,<5"
+ ros-jazzy-sensor-msgs = ">=5.3.8,<6"
++ros-jazzy-rmw-zenoh-cpp = "*"
++
++[feature.jazzy.activation.env]
++RMW_IMPLEMENTATION = "rmw_zenoh_cpp"
++ROS_DOMAIN_ID = "0"
+ 
+ ### ROS Kilted ####
+ [feature.kilted]

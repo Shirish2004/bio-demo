@@ -12,8 +12,8 @@ ready_nav="lifecycle_manager_navigation.*Managed nodes are active"
 abort_nav="Aborting bringup"
 ready_sam3="Serving .* on service segment"
 ready_cgn="Service ready: .*generate_grasps"
-sam3_ws="$root/../sam3_ros"
-cgn_ws="$root/../contact_graspnet_ros"
+sam3_ws="$root/sam3_ros"
+cgn_ws="$root/contact_graspnet_ros"
 timeout_s=180
 
 stop_group() {

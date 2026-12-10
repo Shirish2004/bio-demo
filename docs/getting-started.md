@@ -1,176 +1,180 @@
+---
+title: Getting started
+description: Clone bio_demo with its submodules, get the scene, build and test.
+---
+
 # Getting started
 
-This guide takes a fresh machine to a built workspace with the scene configured. Running
-trials is covered in [running.md](running.md).
+From a fresh machine to a built workspace with the scene in place. Running trials is
+covered in [Running trials](running.md).
 
-## Requirements
+## Prerequisites
 
-| Component | Version / notes |
+| Requirement | Notes |
 |---|---|
-| OS | Ubuntu 22.04 or newer (glibc ≥ 2.35), x86_64 |
-| GPU | NVIDIA RTX, ≥ 16 GB VRAM recommended (Isaac Sim, SAM3 and Contact-GraspNet share it). Developed on an RTX A4500 (20 GB). |
-| Driver / CUDA | Driver supporting CUDA 12.9 |
-| Isaac Sim | 6.x standalone install, developed on 6.2. Default location `~/isaacsim` |
-| pixi | ≥ 0.68 ([install](https://pixi.sh)) |
-| ROS 2 | Jazzy, installed by pixi from RoboStack; no system ROS needed |
+| Ubuntu 22.04+ x86_64 | glibc ≥ 2.35 |
+| NVIDIA RTX GPU | ≥ 16 GB VRAM recommended: Isaac Sim (~6 GB), SAM 3 (~4 GB) and Contact-GraspNet (~3 GB) run at the same time. Developed on an RTX A4500 (20 GB). |
+| NVIDIA driver | CUDA 12.9 capable |
+| [Isaac Sim 6.x](https://docs.isaacsim.omniverse.nvidia.com/) | Standalone install, developed on 6.2. Default location `~/isaacsim`. |
+| [pixi](https://pixi.sh) ≥ 0.68 | Installs ROS 2 Jazzy, MoveIt 2, Nav2, PyTorch and everything else from `pixi.lock`. No system ROS needed. |
+| Hugging Face access | Accept the licence at [facebook/sam3](https://huggingface.co/facebook/sam3). |
+| Disk | ~40 GB for the pixi environments, ~3.5 GB for the scene |
 
-Everything except Isaac Sim is installed by pixi into per-workspace environments.
+## 1. Clone with submodules
 
-## Workspace layout
-
-This repository is one package of a small ROS 2 workspace. The tasks refer to their
-neighbours by relative path, so the layout below matters:
-
-```
-Bio-1/                       any name
-  release/bio_demo_scene/    packaged scene, unpacked from the release archive
-  sim_ws/src/
-    bio_demo/                this repository
-    scout_piper_robot/       robot URDF, MoveIt config, Isaac Sim launcher
-    sam3_ros/                SAM3 segmentation server  (/segment)
-    contact_graspnet_ros/    Contact-GraspNet server   (/graspnet/generate_grasps)
+```bash
+git clone --recurse-submodules https://github.com/Shirish2004/bio-demo.git bio_demo
+cd bio_demo
 ```
 
-| Repository | Branch | Provides |
+The robot and the two perception servers are git submodules:
+
+| Submodule | Pinned at | Provides |
 |---|---|---|
-| [bio-demo](https://github.com/Shirish2004/bio-demo) | `main` | This package |
-| [scout_piper_robot](https://github.com/sattwik-sahu/scout_piper_robot) | `bio-demo-autonomy` | Robot description with the 0.60 m lift, MoveIt config with the lift-free `arm` group, Isaac Sim launcher with the Zenoh shim |
-| [sam3_ros](https://github.com/sattwik-sahu/sam3_ros) | `main` | SAM3 server and `sam3_msgs` |
-| [contact_graspnet_ros](https://github.com/sattwik-sahu/contact_graspnet_ros) | `main` | Contact-GraspNet server and `contact_graspnet_msgs` |
+| `scout_piper_robot/` | `dev/feature/moveit` | Robot URDF, MoveIt config, Isaac Sim launcher |
+| `sam3_ros/` | `main` | SAM 3 segmentation server and `sam3_msgs` |
+| `contact_graspnet_ros/` | `main` | Contact-GraspNet server and `contact_graspnet_msgs` (has its own submodule) |
 
-The robot branch matters: `main` of `scout_piper_robot` has the older, taller lift, and the
-demo's lift heights and planning group will not match it.
+??? tip "Already cloned without `--recurse-submodules`?"
 
-`pixi run build` in this package builds the robot description, the MoveIt config and the
-two perception message packages into this workspace. The SAM3 and Contact-GraspNet servers
-themselves run in their own pixi environments and are started on demand by
-`scripts/stack.sh`.
+    ```bash
+    git submodule update --init --recursive
+    ```
 
-## 0. Clone
+## 2. Apply the submodule patches
 
-```bash
-mkdir -p Bio-1/sim_ws/src Bio-1/release
-cd Bio-1/sim_ws/src
-git clone https://github.com/Shirish2004/bio-demo.git bio_demo
-git clone -b bio-demo-autonomy https://github.com/sattwik-sahu/scout_piper_robot.git
-git clone https://github.com/sattwik-sahu/sam3_ros.git
-git clone --recurse-submodules https://github.com/sattwik-sahu/contact_graspnet_ros.git
-```
-
-Clone this repository as `bio_demo` (the package name); the other three keep their
-repository names.
-
-## 1. Isaac Sim
-
-Install Isaac Sim 6.x and check it starts. If it is not in `~/isaacsim`, export its path
-before running any pixi task:
+The demo needs a few changes in the submodules that are not upstream yet. They are kept
+as patches in [`patches/`](https://github.com/Shirish2004/bio-demo/tree/main/patches) and
+applied with one command:
 
 ```bash
-export ISAACSIM_PATH=/path/to/isaacsim
+pixi run patch-submodules
 ```
 
-The `open-stage`, `reset`, `scene-setup` and similar tasks drive the running simulator
-through its Python server on `127.0.0.1:8226`, using the client at
-`$ISAACSIM_PATH/skills/isaac-sim-remote/scripts/isaacsim_send.py`. `pixi run sim` and
-`pixi run sim-headless` enable that server automatically.
-
-## 2. Get the scene
-
-Choose one:
-
-- **Packaged scene (recommended).** Download `bio_demo_scene.tar.gz` (about 1.6 GB) from
-  the [Releases page](https://github.com/Shirish2004/bio-demo/releases), unpack it into
-  `Bio-1/release/` and prepare it:
-
-  ```bash
-  cd Bio-1/release
-  tar xzf bio_demo_scene.tar.gz && cd bio_demo_scene
-  sha256sum -c MANIFEST.sha256 --quiet && echo "copy OK"
-  pixi run apply-params      # writes this folder's absolute path into params.usda
-  pixi run validate          # must print OK
-  ```
-
-  Rerun `apply-params` whenever you move the folder. See [scene.md](scene.md) for what the
-  package contains.
-
-- **Source scene (scene authors).** Use `Bio-1/Scene/scene_with_robot.usd` with the
-  generated override layer `Bio-1/Scene/sim_overrides.usda`. See
-  [scene.md](scene.md#authoring-the-source-scene).
-
-## 3. Configure
-
-Point `configs/scene.yaml` at the scene you chose. Relative paths resolve from the
-`bio_demo/` directory.
-
-```yaml
-usd:
-  scene: ../../../release/bio_demo_scene/bio_demo_scene.usda      # packaged scene
-  # scene: ../../../Scene/scene_with_robot.usd                    # source scene
-  overrides: ../../../Scene/sim_overrides.usda                    # used by scene-setup only
+```text
+✓ sam3_ros: applied
+✓ scout_piper_robot: applied
 ```
 
-With the packaged scene, do **not** run `pixi run scene-setup`: the package already
-contains every override, and its physical parameters come from its own `params.yaml`. If
-you change parameters there, keep the ROS side consistent:
+The command is safe to rerun; an applied patch is reported as `already applied`.
 
-| Package `params.yaml` | Matching setting on the ROS side |
+| Patch | Changes |
 |---|---|
-| `joints.lift_joint.upper_limit`, velocity limits | `configs/robot.yaml: lift`, `scout_piper_robot/.../config/robot.yaml`, MoveIt `joint_limits.yaml` |
-| `bodies.well_plate.mass_kg`, `materials.plate_grip` | `configs/scene.yaml: plate` |
-| `ros2_control.controller_config` | `configs/scene.yaml: authoring.controller_config` |
+| `scout_piper_robot.patch` | Lift travel 0–0.60 m (URDF and `robot.yaml`); lift-free MoveIt `arm` group (SRDF, kinematics); Isaac Sim launcher loads the Zenoh libraries with a compatible `libstdc++` |
+| `sam3_ros.patch` | Adds `rmw_zenoh_cpp` to the SAM 3 environment, on ROS domain 0 |
 
-Choose the components for a run in `configs/modes.yaml` (all can be overridden on the
-command line):
+!!! warning "Run it after every `git submodule update`"
+    Updating a submodule resets its working tree and removes the patch. Without the robot
+    patch, the lift stops at 0.15 m and MoveIt has no `arm` group, so the pick fails.
 
-```yaml
-navigator: waypoints        # waypoints | nav2
-detector: sam3              # ground_truth | sam3
-grasper: graspnet_guided    # rim_grasp | graspnet_guided | contact_graspnet
-```
+## 3. Get the scene
 
-### ROS environment
+The lab scene ships as a release asset: a self-contained folder with every texture,
+material and physics setting.
 
-All processes must share one ROS domain and middleware:
+=== "Command line"
 
-```
-ROS_DOMAIN_ID=0
-RMW_IMPLEMENTATION=rmw_zenoh_cpp
-```
+    ```bash
+    mkdir -p release && cd release
+    curl -LO https://github.com/Shirish2004/bio-demo/releases/latest/download/bio_demo_scene.tar.gz
+    curl -LO https://github.com/Shirish2004/bio-demo/releases/latest/download/bio_demo_scene.tar.gz.sha256
+    sha256sum -c bio_demo_scene.tar.gz.sha256
+    tar xzf bio_demo_scene.tar.gz
+    cd bio_demo_scene
+    sha256sum -c MANIFEST.sha256 --quiet && echo "copy OK"
+    pixi run apply-params       # writes this folder's absolute path into params.usda
+    pixi run validate           # must print OK
+    cd ../..
+    ```
 
-This package's pixi environment and `pixi run sim` both set these. If your shell profile
-exports a different `ROS_DOMAIN_ID`, start Isaac Sim through `pixi run sim` /
-`pixi run sim-headless` from this package rather than directly, otherwise the simulator
-and the ROS nodes will not see each other.
+=== "Browser"
 
-## 4. Build
+    1. Download `bio_demo_scene.tar.gz` (≈ 1.6 GB) and its `.sha256` from the
+       [Releases page](https://github.com/Shirish2004/bio-demo/releases).
+    2. Put both in `bio_demo/release/` and continue with the `sha256sum` line of the
+       command-line tab.
+
+You should end up with `release/bio_demo_scene/bio_demo_scene.usda`, which is where
+`configs/scene.yaml` already points. The `release/` folder is ignored by git.
+
+!!! note "Moved the folder?"
+    Rerun `pixi run apply-params` inside it. The robot's ros2_control graph needs the
+    absolute path of the package's `config/ros2_controllers.yaml`.
+
+## 4. Configure
+
+Most users change nothing. The settings worth knowing:
+
+=== "Isaac Sim location"
+
+    ```bash
+    export ISAACSIM_PATH=/path/to/isaacsim   # default: ~/isaacsim
+    ```
+
+    The scene and timeline tasks (`open-stage`, `reset`, ...) drive the running simulator
+    through its Python server on `127.0.0.1:8226`, with the client in
+    `$ISAACSIM_PATH/skills/isaac-sim-remote/`. `pixi run sim` / `sim-headless` enable the
+    server.
+
+=== "Components (`configs/modes.yaml`)"
+
+    ```yaml
+    navigator: waypoints        # waypoints | nav2
+    detector: sam3              # ground_truth | sam3
+    grasper: graspnet_guided    # rim_grasp | graspnet_guided | contact_graspnet
+    ```
+
+    `detector: ground_truth` with `grasper: rim_grasp` needs neither perception server,
+    which is the lightest way to see the full chain.
+
+=== "ROS environment"
+
+    Every process must share one domain and middleware:
+
+    ```text
+    ROS_DOMAIN_ID=0
+    RMW_IMPLEMENTATION=rmw_zenoh_cpp
+    ```
+
+    This package's pixi environment and `pixi run sim` set both. If your shell profile
+    exports another `ROS_DOMAIN_ID`, start Isaac Sim through `pixi run sim` /
+    `sim-headless` rather than directly.
+
+=== "Scene parameters"
+
+    Physical parameters (joint limits, drive gains, masses, friction) live in
+    `release/bio_demo_scene/params.yaml`. If you change them, keep the ROS side in step:
+
+    | `params.yaml` | ROS side |
+    |---|---|
+    | `joints.lift_joint.upper_limit`, velocities | `configs/robot.yaml: lift`, robot `robot.yaml`, MoveIt `joint_limits.yaml` |
+    | `bodies.well_plate.mass_kg`, `materials.plate_grip` | `configs/scene.yaml: plate` |
+
+## 5. Build
 
 ```bash
-cd sim_ws/src/bio_demo
-pixi install
-pixi run build
+pixi install                    # first install is large (ROS 2, MoveIt, Nav2, PyTorch)
+pixi run build                  # bio_demo + robot description + MoveIt config + perception messages
+pixi run build-perception       # SAM 3 and Contact-GraspNet servers, in their own environments
+```
+
+Then the Contact-GraspNet checkpoint, which is not downloaded automatically:
+
+```text
+contact_graspnet_ros/third_party/contact_graspnet_pytorch/checkpoints/contact_graspnet/checkpoints/model.pt
+```
+
+See the
+[Contact-GraspNet ROS guide](https://github.com/sattwik-sahu/contact_graspnet_ros/blob/main/docs/getting-started.md)
+for where to get it. SAM 3 weights come from the Hugging Face cache on first use: run
+`hf auth login` (or export `HF_TOKEN`) once.
+
+## 6. Check
+
+```bash
 pixi run -e core test           # unit tests, no simulator
-pixi run -e core check-config   # validates every YAML under configs/
+pixi run -e core check-config   # validates every file under configs/
 ```
 
-Build the perception servers once in their own workspaces:
-
-```bash
-(cd ../sam3_ros && pixi run -e sam3 build)
-(cd ../contact_graspnet_ros && pixi run -e jazzy build)
-```
-
-Model weights:
-
-- **SAM3**: `facebook/sam3` from the Hugging Face cache. The model is gated; accept its
-  licence on Hugging Face and log in (`huggingface-cli login`) before the first run.
-- **Contact-GraspNet**: the PyTorch checkpoint, expected at
-  `contact_graspnet_ros/third_party/contact_graspnet_pytorch/checkpoints/contact_graspnet/checkpoints/model.pt`
-  (see that repository's getting-started guide).
-
-You only need the servers for the modes that use them: `detector: sam3` needs SAM3,
-`grasper: graspnet_guided | contact_graspnet` needs Contact-GraspNet. With
-`detector: ground_truth` and `grasper: rim_grasp` neither is started.
-
-## Next
-
-Continue with [running.md](running.md).
+!!! success "Ready"
+    Both pass? Continue with [Running trials](running.md).

@@ -1,4 +1,4 @@
-# Scout Mini + Piper, from ../scout_piper_robot (URDF scout_piper_moveit.urdf,
+# Scout Mini + Piper, from scout_piper_robot (URDF scout_piper_moveit.urdf,
 # SRDF scout_mini_piper.srdf) and the Isaac camera prim. Metres, radians.
 
 move_group:

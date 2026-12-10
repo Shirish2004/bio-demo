@@ -4,7 +4,10 @@
 # startup check (pixi run check-scene) compares them against the live stage.
 
 usd:
-  scene: ../../../Scene/scene_with_robot.usd
+  # Packaged scene from the GitHub release, unpacked into release/ (see docs/getting-started.md).
+  scene: release/bio_demo_scene/bio_demo_scene.usda
+  # Source scene and its generated override layer (scene authoring only).
+  # scene: ../../../Scene/scene_with_robot.usd
   overrides: ../../../Scene/sim_overrides.usda
   scene_root: /World/scene_1
   robot_root: /World/scout_mini_piper
@@ -455,7 +458,7 @@ authoring:
   # Isaac's own world -> odom goes here so the localizer alone owns it on /tf.
   world_to_odom_topic: /ground_truth/tf
   odom_child_frame: base_footprint
-  controller_config: ../scout_piper_robot/src/scout_mini_piper_moveit/config/ros2_controllers.yaml
+  controller_config: scout_piper_robot/src/scout_mini_piper_moveit/config/ros2_controllers.yaml
 
 # Camera fly-through for demos (pixi run tour): keyframes of camera eye and
 # look-at target in map, Catmull-Rom between them; door and fridge tracks are
