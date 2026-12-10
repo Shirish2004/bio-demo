@@ -1,0 +1,6 @@
+[submodule "sam3_ros"]
+	path = sam3_ros
+	url = https://github.com/sattwik-sahu/sam3_ros
+[submodule "contact_graspnet_ros"]
+	path = contact_graspnet_ros
+	url = https://github.com/sattwik-sahu/contact_graspnet_ros

@@ -1,0 +1,183 @@
+# Scout Mini + Piper, from ../scout_piper_robot (URDF scout_piper_moveit.urdf,
+# SRDF scout_mini_piper.srdf) and the Isaac camera prim. Metres, radians.
+
+move_group:
+  arm: manipulator
+  gripper: gripper
+  # joint1-6 only (chain from piper_base_link): IK at a chosen lift height.
+  arm_without_lift: arm
+  # Joint goals: OMPL may end anywhere inside these, so they bound the TCP error.
+  goal_joint_tolerance_rad: 0.0005
+  goal_lift_tolerance_m: 0.0005
+  # Lift-only moves hold the arm joints within this.
+  hold_tolerance_rad: 0.005
+
+lift:
+  joint: lift_joint
+  min_m: 0.0
+  max_m: 0.60
+  # Tube and rod length (scout_mini_piper_description lift.home_height 0.18
+  # minus the 0.01 m platform). Travel (max_m) exceeds it: above 0.17 m the rod
+  # rises clear of the tube.
+  column_length_m: 0.17
+  max_velocity_mps: 0.05
+  # Arm pose motions hold the lift where move_joints left it: a lift moving
+  # with the arm lags its plan and swings the arm low into the slab edge.
+  pin_tolerance_m: 0.005
+  # piper_base_link above lift_rod_link (lift_mount_joint_arm) and
+  # lift_tube_link above base_link (lift_mount_joint).
+  arm_mount_above_rod_m: 0.18
+  rod_mount_above_base_link_m: 0.05
+
+gripper:
+  joints: [gripper_left_joint, gripper_right_joint]
+  finger_travel_m: 0.05
+  # Jaw inner faces at +-0.047 m when open (Piper STL).
+  open_width_m: 0.094
+  # TCP in ee_link: between the fingertips, +z approach, +y closing.
+  tcp_in_ee:
+    xyz_m: [0.182, 0.0, 0.0]
+    rpy_rad: [0.0, 1.5707963267948966, 0.0]
+
+wrist_camera:
+  frame: gripper_left_camera_optical_link
+  rgb_topic: /mini_piper/gripper_camera/left/rgb
+  depth_topic: /mini_piper/gripper_camera/left/depth
+  info_topic: /mini_piper/gripper_camera/left/camera_info
+  width_px: 640
+  height_px: 480
+  # focal 12.8 mm over horizontal aperture 24.26 mm, square pixels.
+  fx_px: 337.68
+  fy_px: 337.68
+  cx_px: 320.0
+  cy_px: 240.0
+  # gripper_left_camera_link in ee_link, then the optical rotation.
+  mount_in_ee:
+    xyz_m: [0.065, -0.005, 0.0473]
+    rpy_rad: [0.0, 0.0, 0.0]
+  optical_in_mount:
+    xyz_m: [0.0, 0.0, 0.0]
+    rpy_rad: [-1.5708, 0.0, -1.5708]
+
+base:
+  # Same footprint as configs/nav2.yaml: the wheel colliders (USD), base_link at
+  # its centre, +x forward.
+  footprint_half_length_m: 0.344
+  footprint_half_width_m: 0.293
+  footprint_padding_m: 0.02
+  arm_mount_ahead_m: 0.15
+  cmd_vel_topic: /mini_piper/cmd_vel
+  # Straight final approach: v from the along-track error, w from the lateral
+  # and heading errors (unicycle line tracking).
+  approach:
+    max_speed_mps: 0.10
+    cruise_speed_mps: 0.30
+    min_speed_mps: 0.03
+    max_turn_rps: 0.4
+    gain_along: 1.0
+    gain_lateral: 100.0
+    gain_heading: 1.8
+    final_turn_gain: 1.0
+    min_turn_rps: 0.15
+    rate_hz: 20.0
+    # Off the goal axis, realign first turns to the goal heading this far out
+    # along the axis: in-place turns scrub the skid-steer base ~1 mm/deg.
+    axis_lead_m: 0.25
+    # Within these of the goal axis, realign only line-tracks (approach_command);
+    # point turns there orbit base_link and chase close targets.
+    track_max_heading_rad: 0.6
+    track_max_lateral_m: 0.15
+    # Line tracking removes a lateral offset over a run proportional to it: the
+    # lead point behind the goal is this many times the offset, up to max_lead_m
+    # (free floor behind both staging poses).
+    lead_per_lateral: 6.0
+    max_lead_m: 0.6
+  odom_topic: /odom
+
+manipulation:
+  # Gripper always points straight down: the plate is never tilted.
+  grasp_tilt_rad: 0.0
+  tcp_height_m: 0.014
+  squeeze_m: 0.006
+  pre_grasp_m: 0.10
+  # Straight up off the slab in two steps (the approach axis is vertical).
+  lift_m: 0.03
+  lift_back_m: 0.04
+  pre_place_m: 0.10
+  # Lift height for the hood place: place, pre-place and retreat reachable over
+  # 0.45-0.50 m at the hood station; 0.50 keeps wrist joint5 near 1.1 rad.
+  hood_lift_m: 0.50
+  release_height_m: 0.004
+  retreat_m: 0.10
+  # ~85 mm above the slab grasp; reachable gripper-down at the working lift
+  # with wrist joint5 ~0.95 rad (limit 1.22).
+  carry_tcp_in_base_m: [0.32, 0.0, 0.72]
+  # Stow is the home pose (all zero, the arm's starting pose). It reaches
+  # ~0.65 m ahead of base_link below counter height: do not stow while parked
+  # at the slab.
+  # joint3 range is [-2.967, 0]: the arm sags under gravity and jolts when the
+  # lift moves, so joint3 stays 0.10 rad clear of the limit MoveIt checks the start state against.
+  # lift_joint here is the slab working height: grasp, pre-grasp and lift-off at
+  # the slab station are reachable over 0.52-0.60 m; 0.56 keeps wrist joint5
+  # <= 1.01 rad. The lift moves only while the arm is still.
+  stow_joints: {lift_joint: 0.56, joint1: 0.0, joint2: 0.0, joint3: -0.10, joint4: 0.0, joint5: 0.0, joint6: 0.0}
+  # Home: the arm's starting pose (SRDF group state "home").
+  home_joints: {lift_joint: 0.56, joint1: 0.0, joint2: 0.0, joint3: -0.10, joint4: 0.0, joint5: 0.0, joint6: 0.0}
+  # After the place: arm to home_joints at the place lift, then the lift down to this.
+  park_lift_m: 0.10
+  velocity_scale: 0.8
+  acceleration_scale: 0.6
+  cartesian_step_m: 0.005
+  planning_time_s: 2.0
+  gripper_motion_s: 1.5
+  # Scripted sequences: IK per waypoint, joint trajectories sent straight to
+  # the arm controller (no motion planning).
+  scripted:
+    joint_speed_rps: 0.6
+    lift_speed_mps: 0.04
+    min_segment_s: 0.1
+    cartesian_step_m: 0.005
+  finger_links: [gripper_left_link, gripper_right_link, gripper_base_link]
+  # Fingertips grip 14 mm above the slab and may touch it; only these links
+  # are allowed to contact the support surface in the planning scene.
+  surface_contact_links: [gripper_left_link, gripper_right_link]
+
+# Plate detection from the wrist camera (modes.yaml: detector sam3).
+perception:
+  # Tried in order; the first mask whose fitted rectangle passes the plate-size
+  # gates is used. The slab is in the cabinets' shadow and the clear plate reads as
+  # a dark grid: single prompts miss in some views ("well plate" never segments it).
+  prompts:
+    - {text: "black rectangular plate", confidence_threshold: 0.3}
+    - {text: "rectangular plate", confidence_threshold: 0.3}
+    - {text: "black rectangular plate", confidence_threshold: 0.15}
+    - {text: "dark rectangle", confidence_threshold: 0.3}
+    - {text: "rectangle", confidence_threshold: 0.3}
+  # Wrist depth accepted for the plate, metres along the optical axis.
+  z_range_m: [0.10, 1.20]
+  # Plate-top points: within this of the 95th-percentile height of the mask.
+  top_band_m: 0.004
+  depth_scale_16u: 0.001
+  # Look pose at the slab station: gripper straight down 0.12 m above the grasp
+  # (the highest reachable, joint5 1.08 of 1.22 rad); the wrist camera looks along
+  # the approach, 0.23 m above the plate top.
+  look_joints: {lift_joint: 0.56, joint1: -0.0105, joint2: 2.1578, joint3: -1.5827, joint4: 0.0038, joint5: 1.0822, joint6: -0.0123}
+
+# Contact-GraspNet proposals (modes.yaml: grasper contact_graspnet).
+contact_graspnet:
+  # Network gripper base to the fingertip contact line, along +z approach.
+  gripper_depth_m: 0.1034
+  z_range_m: [0.10, 1.20]
+  forward_passes: 1
+  # Proposals within this of straight down are executed straight down.
+  max_approach_tilt_rad: 0.35
+  top_k: 10
+  # graspnet_guided: a proposal's contact sets the grasp position along the plate length,
+  # kept this far inside the plate ends so both fingers land on the plate.
+  finger_margin_m: 0.012
+  # Request options (contact_graspnet_ros docs). local_regions crops the cloud around the SAM3
+  # mask. filter_grasps is off: on the clear plate the server's segment-contact filter returns
+  # nothing even when contacts lie on the plate (sweep: 0 vs 4 of 200 on the plate footprint);
+  # bio_demo keeps only contacts inside the fitted plate footprint instead.
+  local_regions: true
+  filter_grasps: false

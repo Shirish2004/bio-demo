@@ -1,0 +1,18 @@
+# Active component selection. Ladder order: task, copy, geometric,
+# oracle_render_gtdepth, oracle_render, local.
+place_mode: task
+# Base motion between stations: waypoints (pre-planned turn-drive-turn routes
+# on the clear floor, no Nav2 needed) or nav2.
+navigator: waypoints
+# rim_grasp: pre-defined top-down grasp across the plate width from the plate pose;
+# graspnet_guided: Contact-GraspNet contacts choose the grasp position, executed straight down
+# across the plate width (the network's 0.085 m max opening is below the plate width);
+# contact_graspnet: Contact-GraspNet proposals from wrist depth, executed straight down.
+grasper: graspnet_guided
+# Plate pose for the pick: ground_truth (USD) or sam3 (wrist camera mask + depth).
+detector: sam3
+generator: none
+
+services:
+  segmentation: /segment
+  grasp_proposals: /graspnet/generate_grasps

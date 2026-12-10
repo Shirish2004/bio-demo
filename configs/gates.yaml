@@ -1,0 +1,60 @@
+scene:
+  config_vs_usd_tolerance_m: 0.005
+  tag_position_tolerance_m: 0.005
+  height_tolerance_m: 0.01
+  min_surface_points: 200
+
+tag_servo_budget:
+  tag_servo_tolerance_m: 0.015
+  execution_error_m: 0.010
+  perception_error_m: 0.010
+  clearance_fraction: 0.5
+
+nav:
+  timeout_s: 150.0
+  station_position_tolerance_m: 0.22
+  station_yaw_tolerance_rad: 0.10
+  max_transform_age_s: 0.5
+  station_clearance_m: 0.05
+  # Ground truth (USD colliders): base and wheels to any other collider at a station.
+  min_casework_clearance_m: 0.03
+
+approach:
+  along_tolerance_m: 0.01
+  lateral_tolerance_m: 0.02
+  yaw_tolerance_rad: 0.035
+  timeout_s: 120.0
+  max_travel_margin_m: 0.10
+  max_final_turn_rad: 0.10
+  max_realign_passes: 3
+
+manipulation:
+  min_cartesian_fraction: 0.98
+  held_width_tolerance_m: 0.004
+  carry_tilt_tolerance_rad: 0.15
+  motion_timeout_s: 120.0
+  sash_tolerance_m: 0.02
+  sash_timeout_s: 30.0
+  settle_velocity_rps: 0.02
+  settle_timeout_s: 3.0
+  held_distance_m: 0.10
+  # Hold check after the pick: plate (ground truth) risen above its slab pose,
+  # and after the dwell still risen and fixed to the gripper.
+  hold_min_rise_m: 0.05
+  hold_dwell_s: 2.0
+  hold_max_slip_m: 0.01
+
+place:
+  final_position_tolerance_m: 0.015
+  final_tilt_tolerance_rad: 0.05
+  # A gripper approach within this of vertical has no direction towards or away from the robot.
+  vertical_approach_tolerance_rad: 0.05
+
+perception:
+  service_timeout_s: 30.0
+  grasp_timeout_s: 60.0
+  min_plate_points: 200
+  # Fitted top-face rectangle vs the plate footprint (scene.yaml: plate).
+  size_tolerance_m: 0.008
+  # Wait after the look pose before taking the wrist snapshot (sim time).
+  settle_s: 1.0

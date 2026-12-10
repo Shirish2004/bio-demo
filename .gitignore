@@ -1,0 +1,56 @@
+# pixi environments
+.pixi/
+
+# colcon
+build/
+install/
+log/
+
+# Trial records, videos, stack logs (curated media lives in docs/media/)
+outputs/
+*.bag
+*.db3
+*.mcap
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Model weights and checkpoints (downloaded, never committed)
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+checkpoints/
+
+# Scene packages and USD scratch files (the scene ships as a release asset)
+release/
+*.tar.gz
+*.tar.xz
+*.usd.bak
+*.usda.bak
+
+# Secrets
+.env
+.env.*
+*.pem
+
+# Local assistant configuration
+CLAUDE.md
+.claude/
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db

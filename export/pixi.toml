@@ -1,0 +1,17 @@
+# Tools for the packaged scene, without Isaac Sim: pixi run validate / pixi run apply-params
+[workspace]
+name = "bio_demo_scene"
+channels = ["conda-forge"]
+platforms = ["linux-64", "osx-arm64", "win-64"]
+
+[dependencies]
+python = "3.12.*"
+pyyaml = "*"
+
+[pypi-dependencies]
+usd-core = "*"
+
+[tasks]
+validate = "python tools/validate.py"
+apply-params = "python tools/apply_params.py"
+fingerprint = "python tools/fingerprint.py bio_demo_scene.usda"

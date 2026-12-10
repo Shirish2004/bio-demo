@@ -1,0 +1,96 @@
+[workspace]
+name = "bio_demo"
+description = "Autonomous 96-well plate pick and place in the Bio-1 Isaac Sim twin: AprilTag navigation, wrist-camera grasping, geometric placement in the fume hood"
+channels = ["https://prefix.dev/robostack-jazzy", "https://prefix.dev/conda-forge"]
+platforms = [{ platform = "linux-64", glibc = "2.35", cuda = "12.9" }]
+requires-pixi = ">=0.68.0"
+
+[feature.core.dependencies]
+python = "3.12.*"
+numpy = ">=2.0,<2.4"
+scipy = ">=1.14"
+py-opencv = ">=4.10"
+pyyaml = "*"
+pytest = ">=8"
+
+[feature.ros2.dependencies]
+compilers = "*"
+cmake = "*"
+ninja = "*"
+make = "*"
+pkg-config = "*"
+colcon-common-extensions = "*"
+ros-jazzy-ros-base = "*"
+ros-jazzy-rmw-zenoh-cpp = "*"
+ros-jazzy-cv-bridge = "*"
+ros-jazzy-tf2-ros-py = "*"
+ros-jazzy-tf2-geometry-msgs = "*"
+ros-jazzy-sensor-msgs-py = "*"
+ros-jazzy-visualization-msgs = "*"
+ros-jazzy-control-msgs = "*"
+ros-jazzy-moveit = "*"
+ros-jazzy-navigation2 = "*"
+ros-jazzy-nav2-bringup = "*"
+ros-jazzy-robot-state-publisher = "*"
+ros-jazzy-xacro = "*"
+ros-jazzy-controller-manager = "*"
+ros-jazzy-depth-image-proc = "*"
+ros-jazzy-rviz2 = "*"
+
+[feature.vision.dependencies]
+pytorch-gpu = ">=2.7"
+torchvision = "*"
+transformers = ">=4.51"
+diffusers = ">=0.32"
+accelerate = ">=1.0"
+safetensors = "*"
+pillow = "*"
+
+[environments]
+default = { features = ["core", "ros2", "vision"], solve-group = "main" }
+core = { features = ["core"], solve-group = "main" }
+
+[activation]
+scripts = ["scripts/activate.sh"]
+
+[activation.env]
+ROS_DOMAIN_ID = "0"
+ROS_DISTRO = "jazzy"
+
+[feature.core.tasks]
+test = { cmd = "pytest -q tests", env = { PYTHONPATH = "src" } }
+check-config = { cmd = "python -m plate_task.core.check_config", env = { PYTHONPATH = "src" } }
+textures = { cmd = "python -m plate_task.scene.textures", env = { PYTHONPATH = "src" } }
+
+[feature.ros2.tasks]
+build = "colcon build --symlink-install --base-paths . ../scout_piper_robot/src/scout_mini_piper_description ../scout_piper_robot/src/scout_mini_piper_moveit ../scout_piper_robot/src/scout/scout_description ../sam3_ros/src/sam3_msgs ../contact_graspnet_ros/src/contact_graspnet_msgs --cmake-args -G Ninja -DBUILD_TESTING=OFF -DPython3_EXECUTABLE=$CONDA_PREFIX/bin/python"
+clean = "rm -rf build install log"
+zenoh = "ros2 run rmw_zenoh_cpp rmw_zenohd"
+up = "bash scripts/stack.sh up"
+up-headless = { cmd = "bash scripts/stack.sh up", env = { RVIZ = "false" } }
+down = "bash scripts/stack.sh down"
+robot = "ros2 launch bio_demo robot.launch.py"
+nav = "ros2 launch bio_demo nav.launch.py"
+navigate = "ros2 run bio_demo navigate"
+run-task = "ros2 run bio_demo run_task"
+preflight = "ros2 run bio_demo preflight"
+teleop = "ros2 run bio_demo teleop"
+
+sim = "pixi run --manifest-path ../scout_piper_robot/pixi.toml sim --enable isaacsim.code_editor.python_server"
+sim-headless = "pixi run --manifest-path ../scout_piper_robot/pixi.toml headless --enable isaacsim.code_editor.python_server"
+open-stage = "python $ISAACSIM_PATH/skills/isaac-sim-remote/scripts/isaacsim_send.py --timeout 600 --file isaac/open_stage.py --arg project_root=$PIXI_PROJECT_ROOT"
+stop = "python $ISAACSIM_PATH/skills/isaac-sim-remote/scripts/isaacsim_send.py --file isaac/stop.py"
+viewport-off = "python $ISAACSIM_PATH/skills/isaac-sim-remote/scripts/isaacsim_send.py --file isaac/viewport_off.py"
+reset = { depends-on = ["down", "stop", "clear-session-state", "viewport-off", "cameras-on", "play"] }
+checkpoint-slab = { depends-on = ["down", "stop", "clear-session-state", "viewport-off", "cameras-on", "place-at-slab", "play"] }
+place-at-slab = "python $ISAACSIM_PATH/skills/isaac-sim-remote/scripts/isaacsim_send.py --file isaac/checkpoint.py --arg project_root=$PIXI_PROJECT_ROOT --arg station=slab"
+cameras-off = "python $ISAACSIM_PATH/skills/isaac-sim-remote/scripts/isaacsim_send.py --file isaac/cameras.py --arg enabled=0"
+cameras-on = "python $ISAACSIM_PATH/skills/isaac-sim-remote/scripts/isaacsim_send.py --file isaac/cameras.py --arg enabled=1"
+play = "python $ISAACSIM_PATH/skills/isaac-sim-remote/scripts/isaacsim_send.py --file isaac/play.py"
+scene-setup = "python $ISAACSIM_PATH/skills/isaac-sim-remote/scripts/isaacsim_send.py --timeout 180 --file isaac/setup_scene.py --arg project_root=$PIXI_PROJECT_ROOT"
+export-scene = "pixi run stop && python $ISAACSIM_PATH/skills/isaac-sim-remote/scripts/isaacsim_send.py --timeout 120 --file isaac/export_scene.py --arg project_root=$PIXI_PROJECT_ROOT --arg out=$PIXI_PROJECT_ROOT/../../../release/bio_demo_scene"
+export-validate = "bash export/finalize.sh $PIXI_PROJECT_ROOT $PIXI_PROJECT_ROOT/../../../release/bio_demo_scene"
+check-scene = "python $ISAACSIM_PATH/skills/isaac-sim-remote/scripts/isaacsim_send.py --timeout 120 --file isaac/check_scene.py --arg project_root=$PIXI_PROJECT_ROOT"
+clear-session-state = "python $ISAACSIM_PATH/skills/isaac-sim-remote/scripts/isaacsim_send.py --file isaac/clear_session_state.py"
+preview = "python $ISAACSIM_PATH/skills/isaac-sim-remote/scripts/isaacsim_send.py --timeout 300 --file isaac/preview.py --arg project_root=$PIXI_PROJECT_ROOT"
+tour = "python $ISAACSIM_PATH/skills/isaac-sim-remote/scripts/isaacsim_send.py --timeout 3600 --file isaac/tour.py --arg project_root=$PIXI_PROJECT_ROOT"
