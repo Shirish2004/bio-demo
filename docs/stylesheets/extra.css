@@ -120,9 +120,29 @@
 .md-typeset video {
   display: block;
   width: 100%;
+  height: auto;
   margin: 1.2em 0 0.4em;
   background: #000;
   border: 1px solid var(--bd-border);
+}
+
+/* Video figures keep the caption with the player instead of floating apart. */
+.md-typeset figure.video {
+  margin: 1.4em 0 1.6em;
+}
+
+.md-typeset figure.video video {
+  margin: 0;
+}
+
+.md-typeset figure.video figcaption {
+  margin-top: 0.55em;
+  text-align: center;
+}
+
+.md-typeset video:focus-visible {
+  outline: 2px solid var(--bd-amber);
+  outline-offset: 2px;
 }
 
 /* Badges stay flat. */
@@ -193,12 +213,21 @@
 
 /* ---------- Tables ---------- */
 
+/* Wide tables scroll inside their card instead of clipping the last columns. */
 .md-typeset table:not([class]) {
-  font-size: 0.72rem;
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  font-size: 0.68rem;
   border: 1px solid var(--bd-border);
   border-radius: var(--bd-radius-sm);
-  overflow: hidden;
   box-shadow: none;
+}
+
+.md-typeset table:not([class]) th,
+.md-typeset table:not([class]) td {
+  padding: 0.45em 0.5em;
 }
 
 .md-typeset table:not([class]) th {

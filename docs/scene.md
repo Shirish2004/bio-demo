@@ -9,9 +9,15 @@ The demo runs in a digital twin of the Bio-1 laboratory: the room, the slab with
 96-well plate, the fume hood `hood_2`, a fridge, an incubator, a door, and the Scout Mini
 + lift + Piper robot with its ROS 2 graphs.
 
-<video controls muted loop playsinline poster="../media/tour_poster.jpg">
-  <source src="../media/tour.mp4" type="video/mp4">
-</video>
+<figure class="video">
+  <video controls muted loop playsinline preload="metadata"
+         width="1280" height="720" poster="../media/tour_poster.jpg"
+         aria-label="Camera fly-through of the Bio-1 lab scene">
+    <source src="../media/tour.mp4" type="video/mp4">
+    Your browser cannot play embedded video. <a href="../media/tour.mp4">Download the scene tour</a>.
+  </video>
+  <figcaption>Camera fly-through of the lab: bench, fume hood, plate on the slab and the robot.</figcaption>
+</figure>
 
 <div class="grid" markdown>
 

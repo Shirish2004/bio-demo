@@ -14,9 +14,15 @@ A4500 with Isaac Sim 6.2.
 
 ## Full chain: spawn → slab → pick → hood → place
 
-<video controls muted playsinline poster="../media/room_pick_place.jpg">
-  <source src="../media/demo.mp4" type="video/mp4">
-</video>
+<figure class="video">
+  <video controls muted playsinline preload="metadata"
+         width="1680" height="540" poster="../media/demo_poster.jpg"
+         aria-label="Full chain trial: spawn, slab, pick, hood, place">
+    <source src="../media/demo.mp4" type="video/mp4">
+    Your browser cannot play embedded video. <a href="../media/demo.mp4">Download the trial video</a>.
+  </video>
+  <figcaption>Full chain at 3× speed: room camera (left) and wrist camera with the SAM 3 and GraspNet overlays (right).</figcaption>
+</figure>
 
 | Detector | Grasper | Detection error | Slip | Exec error | Final error | Final tilt |
 |---|---|---|---|---|---|---|

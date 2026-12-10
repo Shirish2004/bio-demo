@@ -5,10 +5,15 @@ description: Autonomous 96-well plate pick and place in an Isaac Sim lab digital
 
 # bio_demo
 
-<video controls autoplay muted loop playsinline poster="media/room_pick_place.jpg">
-  <source src="media/demo.mp4" type="video/mp4">
-</video>
-<p align="center"><em>One full trial at 3× speed: room camera (left), wrist camera with detection and grasp overlays (right).</em></p>
+<figure class="video">
+  <video controls autoplay muted loop playsinline preload="metadata"
+         width="1680" height="540" poster="media/demo_poster.jpg"
+         aria-label="One full pick-and-place trial, room camera and wrist camera side by side">
+    <source src="media/demo.mp4" type="video/mp4">
+    Your browser cannot play embedded video. <a href="media/demo.mp4">Download the trial video</a>.
+  </video>
+  <figcaption>One full trial at 3× speed: room camera (left), wrist camera with detection and grasp overlays (right).</figcaption>
+</figure>
 
 [![Isaac Sim 6.2](https://img.shields.io/badge/Isaac_Sim-6.2-76B900?logo=nvidia&logoColor=white)](https://developer.nvidia.com/isaac/sim)
 [![ROS 2 Jazzy](https://img.shields.io/badge/ROS_2-Jazzy-22314E?logo=ros&logoColor=white)](https://docs.ros.org/en/jazzy/)

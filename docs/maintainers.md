@@ -119,3 +119,10 @@ pixi run -e docs docs-build     # static site in site/
 
 `.github/workflows/docs.yml` deploys it to GitHub Pages on every push to `main` that touches
 the docs. One-time setup: repository **Settings → Pages → Source: GitHub Actions**.
+
+If the live page looks like plain Markdown (no teal header, `!!! note` blocks left as text,
+`.md` links and relative media), Pages is still building `docs/` with Jekyll through the
+legacy *pages build and deployment* workflow. Check **Settings → Pages → Build and
+deployment → Source** is **GitHub Actions**, then re-run **Documentation** from the Actions
+tab. `site_url` in `zensical.toml` must stay `https://<owner>.github.io/<repo>/` so the
+project-site base path is correct.
