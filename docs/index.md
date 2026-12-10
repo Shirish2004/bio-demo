@@ -50,20 +50,26 @@ planned, and every stage must pass numeric checks before the next one runs.
 
 ```mermaid
 flowchart LR
-    A([Spawn]) --> B[Drive to slab]
-    B --> C[Look pose]
-    C --> D{Detect plate<br/>SAM 3}
-    D --> E{Grasp<br/>Contact-GraspNet}
-    E --> F[Pick]
-    F --> G{Hold check<br/>rise · slip · tilt}
-    G --> H[Drive to hood]
-    H --> I[Open sash]
-    I --> J[Place]
-    J --> K{Verify<br/>≤ 15 mm · ≤ 0.05 rad}
-    K --> L([Park])
+    subgraph S1 ["① slab"]
+        direction TB
+        A([Spawn]) --> B[Drive to slab] --> C{{Station clearance}}
+    end
+    subgraph S2 ["② pick"]
+        direction TB
+        D[Look pose] --> E{{Detect plate · SAM 3}} --> F{{Grasp · Contact-GraspNet}} --> G[Pick] --> H{{Hold: rise · slip · tilt}}
+    end
+    subgraph S3 ["③ hood"]
+        direction TB
+        I[Drive to hood] --> J{{Sash open}}
+    end
+    subgraph S4 ["④ place"]
+        direction TB
+        K[Place] --> L{{Verify ≤ 15 mm · ≤ 0.05 rad}} --> M([Park])
+    end
+    S1 --> S2 --> S3 --> S4
 ```
 
-Diamonds are gates: if one fails, the trial stops with the arm in a safe pose and the
+Hexagons are gates: if one fails, the trial stops with the arm in a safe pose and the
 failing gate is logged with its value and limit.
 
 ## Results at a glance

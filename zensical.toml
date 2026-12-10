@@ -25,6 +25,7 @@ nav = [
   { "Scene" = "scene.md" },
   { "Results" = "results.md" },
   { "Maintainers" = "maintainers.md" },
+  { "Release notes" = "release-notes.md" },
 ]
 
 [project.theme]

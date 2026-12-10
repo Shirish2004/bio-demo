@@ -1,24 +1,331 @@
-/* bio_demo: small overrides on top of the Zensical modern theme. */
-:root > * {
-  --md-primary-fg-color: #0d9488;
-  --md-primary-fg-color--light: #2dd4bf;
-  --md-primary-fg-color--dark: #0f766e;
-  --md-accent-fg-color: #0d9488;
+/* ==========================================================================
+   bio_demo documentation theme
+   Palette: lab teal with an amber accent. Light and dark schemes share the
+   same component rules; only the variables below differ.
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap");
+
+:root {
+  --bd-teal-50:  #effcf9;
+  --bd-teal-100: #c9f4ea;
+  --bd-teal-300: #5fd3bd;
+  --bd-teal-500: #0f9f8a;
+  --bd-teal-600: #0b8273;
+  --bd-teal-700: #0c675d;
+  --bd-teal-900: #0a3a36;
+  --bd-amber:    #f59e0b;
+  --bd-amber-soft: #fff4dc;
+  --bd-radius:   12px;
+  --bd-radius-sm: 8px;
+  --bd-shadow:   0 1px 2px rgb(10 58 54 / 0.06), 0 4px 16px rgb(10 58 54 / 0.08);
+  --bd-shadow-hover: 0 2px 4px rgb(10 58 54 / 0.08), 0 12px 32px rgb(10 58 54 / 0.14);
+  --bd-surface: #ffffff;
+  --bd-surface-alt: #f6faf9;
+  --bd-border: #dbe7e4;
 }
+
+[data-md-color-scheme="slate"] {
+  --bd-surface: #12201f;
+  --bd-surface-alt: #172928;
+  --bd-border: #24403d;
+  --bd-amber-soft: #3a2c10;
+  --bd-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.25);
+  --bd-shadow-hover: 0 2px 4px rgb(0 0 0 / 0.35), 0 12px 32px rgb(0 0 0 / 0.35);
+  --md-default-bg-color: #0d1817;
+  --md-code-bg-color: #142423;
+}
+
+:root > * {
+  --md-primary-fg-color: var(--bd-teal-600);
+  --md-primary-fg-color--light: var(--bd-teal-300);
+  --md-primary-fg-color--dark: var(--bd-teal-700);
+  --md-accent-fg-color: var(--bd-amber);
+  --md-typeset-a-color: var(--bd-teal-600);
+  --md-text-font: "Inter";
+  --md-code-font: "JetBrains Mono";
+}
+
+[data-md-color-scheme="slate"] > * {
+  --md-typeset-a-color: var(--bd-teal-300);
+}
+
+/* ---------- Typography ---------- */
+
+.md-typeset {
+  font-size: 0.78rem;
+  line-height: 1.7;
+}
+
+.md-typeset h1 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--md-default-fg-color);
+  margin-bottom: 0.6em;
+}
+
+.md-typeset h2 {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  margin-top: 2.2em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--bd-border);
+}
+
+.md-typeset h2::before {
+  content: "";
+  display: inline-block;
+  width: 0.35em;
+  height: 0.9em;
+  margin-right: 0.5em;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--bd-teal-500), var(--bd-amber));
+  vertical-align: -0.08em;
+}
+
+.md-typeset h3 {
+  font-weight: 600;
+}
+
+/* ---------- Header and navigation ---------- */
+
+.md-header {
+  background: linear-gradient(90deg, var(--bd-teal-900) 0%, var(--bd-teal-700) 60%, var(--bd-teal-600) 100%);
+  box-shadow: 0 2px 12px rgb(10 58 54 / 0.25);
+}
+
+.md-tabs {
+  background: var(--bd-teal-700);
+}
+
+.md-nav__link--active,
+.md-nav__item .md-nav__link--active,
+.md-nav__link--active:hover {
+  font-weight: 600;
+  color: var(--bd-teal-700) !important;
+}
+
+[data-md-color-scheme="slate"] .md-nav__link--active {
+  color: var(--bd-teal-300) !important;
+}
+
+/* ---------- Media ---------- */
 
 .md-typeset img,
 .md-typeset video {
-  border-radius: 10px;
+  border-radius: var(--bd-radius);
+  box-shadow: var(--bd-shadow);
 }
 
 .md-typeset video {
+  display: block;
   width: 100%;
+  margin: 1.2em 0 0.4em;
+  background: #000;
+  border: 1px solid var(--bd-border);
 }
+
+/* Badges stay flat. */
+.md-typeset a > img[src*="shields.io"] {
+  border-radius: 4px;
+  box-shadow: none;
+  margin: 0 0.2em 0.3em 0;
+}
+
+.md-typeset figure figcaption,
+.md-typeset p > em:only-child {
+  color: var(--md-default-fg-color--light);
+  font-size: 0.68rem;
+}
+
+/* Image grid: three thumbnails in a row on wide screens. */
+.md-typeset .grid:not(.cards) {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.8rem;
+}
+
+@media screen and (max-width: 44.9375em) {
+  .md-typeset .grid:not(.cards) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.md-typeset .grid:not(.cards) > p {
+  margin: 0;
+}
+
+.md-typeset .grid:not(.cards) img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.md-typeset .grid:not(.cards) img:hover {
+  transform: scale(1.02);
+  box-shadow: var(--bd-shadow-hover);
+}
+
+/* ---------- Cards ---------- */
+
+.md-typeset .grid.cards > ul > li {
+  border: 1px solid var(--bd-border);
+  border-radius: var(--bd-radius);
+  background: var(--bd-surface);
+  box-shadow: var(--bd-shadow);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.md-typeset .grid.cards > ul > li:hover {
+  transform: translateY(-3px);
+  border-color: var(--bd-teal-300);
+  box-shadow: var(--bd-shadow-hover);
+}
+
+.md-typeset .grid.cards > ul > li > p:first-child {
+  font-size: 0.85rem;
+}
+
+.md-typeset .grid.cards .twemoji,
+.md-typeset .grid.cards svg {
+  color: var(--bd-teal-500);
+}
+
+/* ---------- Tables ---------- */
 
 .md-typeset table:not([class]) {
   font-size: 0.72rem;
+  border: 1px solid var(--bd-border);
+  border-radius: var(--bd-radius-sm);
+  overflow: hidden;
+  box-shadow: none;
 }
 
-.md-typeset .grid.cards > ul > li {
-  border-color: color-mix(in srgb, var(--md-primary-fg-color) 30%, transparent);
+.md-typeset table:not([class]) th {
+  background: var(--bd-teal-50);
+  color: var(--bd-teal-900);
+  font-weight: 600;
+  border-bottom: 2px solid var(--bd-teal-300);
+}
+
+[data-md-color-scheme="slate"] .md-typeset table:not([class]) th {
+  background: var(--bd-surface-alt);
+  color: var(--bd-teal-100);
+}
+
+.md-typeset table:not([class]) tbody tr:nth-child(even) {
+  background: var(--bd-surface-alt);
+}
+
+.md-typeset table:not([class]) tbody tr:hover {
+  background: color-mix(in srgb, var(--bd-teal-300) 12%, transparent);
+}
+
+.md-typeset table:not([class]) td code {
+  white-space: nowrap;
+}
+
+.md-typeset table:not([class]) td strong {
+  color: var(--bd-teal-600);
+}
+
+[data-md-color-scheme="slate"] .md-typeset table:not([class]) td strong {
+  color: var(--bd-teal-300);
+}
+
+/* ---------- Code ---------- */
+
+.md-typeset pre > code {
+  border-radius: var(--bd-radius-sm);
+}
+
+.md-typeset .highlight,
+.md-typeset pre {
+  border-radius: var(--bd-radius-sm);
+}
+
+.md-typeset :not(pre) > code {
+  padding: 0.1em 0.4em;
+  border-radius: 5px;
+  border: 1px solid var(--bd-border);
+  background: var(--bd-surface-alt);
+}
+
+.md-typeset .highlight .filename,
+.md-typeset .highlight span.filename {
+  background: var(--bd-teal-700);
+  color: #fff;
+  border-top-left-radius: var(--bd-radius-sm);
+  border-top-right-radius: var(--bd-radius-sm);
+  font-size: 0.68rem;
+}
+
+/* ---------- Tabs ---------- */
+
+.md-typeset .tabbed-set {
+  border: 1px solid var(--bd-border);
+  border-radius: var(--bd-radius);
+  padding: 0 0.8rem 0.4rem;
+  background: var(--bd-surface);
+}
+
+.md-typeset .tabbed-labels > label {
+  font-weight: 600;
+}
+
+.md-typeset .tabbed-labels::before {
+  background: var(--bd-amber);
+}
+
+/* ---------- Admonitions ---------- */
+
+.md-typeset .admonition,
+.md-typeset details {
+  border-radius: var(--bd-radius-sm);
+  border-width: 1px;
+  border-left-width: 4px;
+  box-shadow: none;
+  font-size: 0.74rem;
+}
+
+.md-typeset details > summary {
+  font-weight: 600;
+}
+
+.md-typeset details[open] {
+  background: var(--bd-surface-alt);
+}
+
+/* ---------- Mermaid ---------- */
+
+.md-typeset .mermaid {
+  display: flex;
+  justify-content: center;
+  padding: 1rem;
+  border: 1px solid var(--bd-border);
+  border-radius: var(--bd-radius);
+  background: var(--bd-surface);
+}
+
+/* ---------- Task lists ---------- */
+
+.md-typeset .task-list-indicator::before {
+  background-color: var(--bd-border);
+}
+
+.md-typeset [type="checkbox"]:checked + .task-list-indicator::before {
+  background-color: var(--bd-teal-500);
+}
+
+/* ---------- Keys ---------- */
+
+.md-typeset kbd {
+  border-radius: 5px;
+  box-shadow: 0 2px 0 var(--bd-border);
+}
+
+/* ---------- Footer ---------- */
+
+.md-footer-meta {
+  background: var(--bd-teal-900);
 }
